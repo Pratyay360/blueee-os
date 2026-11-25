@@ -5,6 +5,12 @@ name: catchy-sway
 description: Blueee OS Sway with CachyOS kernel - Fedora Sway Atomic tuned for low latency and gaming.
 base-image: quay.io/fedora-ostree-desktops/sway-atomic
 image-version: 45
+labels:
+  org.opencontainers.image.source: https://github.com/pratyay360/blueee-os
+  org.opencontainers.image.license: Apache-2.0
+  org.opencontainers.image.authors: Pratyay360
+  org.opencontainers.image.email: pratyaymustafi@outlook.com
+  org.opencontainers.image.documentation: https://pratyay360.github.io/guides/blueee-os
 
 modules:
   - from-file: rpmostree.yml

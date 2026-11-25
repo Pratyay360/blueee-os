@@ -1,6 +1,7 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/module-v1.json
 type: os-release
+
 properties:
   VARIANT_ID: fedora
   NAME: Blueee OS
@@ -8,3 +9,5 @@ properties:
   DEFAULT_HOSTNAME: blueee
   HOME_URL: https://github.com/pratyay360/blueee-os
   SUPPORT_URL: https://github.com/pratyay360/blueee-os/issues
+  SOURCE_URL: https://github.com/pratyay360/blueee-os
+  SOURCE: https://github.com/pratyay360/blueee-os
