@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: iso-build-${{ github.ref || github.run_id }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 # Pinned tool version: change here to upgrade every ISO build at once.
 env:
@@ -28,9 +28,9 @@ jobs:
         images:
           - quay.io/pratyay360/catchy-kinoite:latest
           - quay.io/pratyay360/catchy-silverblue:latest
-          - quay.io/pratyay360/catchy-sway:44
+          - quay.io/pratyay360/catchy-sway:45
           - quay.io/pratyay360/catchy-cosmic:latest
-          - quay.io/pratyay360/sway:44
+          - quay.io/pratyay360/sway:45
           - quay.io/pratyay360/kinoite:latest
           - quay.io/pratyay360/silverblue:latest
           - quay.io/pratyay360/cosmic:latest

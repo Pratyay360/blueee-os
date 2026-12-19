@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# source: ghcr.io/pratyay360/alma:latest
+name: alma
+description: Blueee OS alma kde
+base-image: quay.io/almalinuxorg/atomic-desktop-kde
+image-version: latest
+labels:
+  org.opencontainers.image.source: https://github.com/pratyay360/blueee-os
+  org.opencontainers.image.license: Apache-2.0
+  org.opencontainers.image.authors: Pratyay360
+  org.opencontainers.image.email: pratyaymustafi@outlook.com
+  org.opencontainers.image.documentation: https://pratyay360.github.io/guides/blueee-os
+
+modules:
+  - from-file: rpmostree-alma.yml
+  # - from-file: ghostty.yml # scottames/ghostty COPR has no epel-10 builds (Alma 10)
+  # - from-file: script.yml
+  # - from-file: catchy.yml
+  - from-file: files.yml
+  - from-file: font.yml
+  - from-file: flatpak.yml
+  # - from-file: systemd.yml
+  - from-file: os-release.yml
+
+  - type: signing

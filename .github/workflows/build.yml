@@ -21,6 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         recipe:
+          - alma.yml
           - recipe.yml
           - recipe1.yml
           - recipe2.yml
