@@ -17,8 +17,6 @@ sudo apt-get install -y \
   qemu-system buildah \
   libssl-dev jq curl
 
-# A recent rustc is required by current blue-build releases; the distro cargo
-# is often too old, so install a minimal stable toolchain with rustup.
 if ! command -v rustup >/dev/null 2>&1; then
   log "Installing the stable Rust toolchain..."
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Upload an ISO to GoFile and emit a download URL plus QR code URL.
 # Inputs:  FILE (required), NAME (required), IMAGE (required),
-#          GOFILE_TOKEN (optional; anonymous upload is used when absent)
-# Outputs: url=<download page>, qrcode=<QR image URL>
-# Fails:   if the file is missing or no URL can be parsed from the response.
+#          GOFILE_TOKEN (optional; anonymous upload is used when absent),
+#          GOFILE_FOLDER_ID (optional; upload into this existing folder),
+#          GOFILE_FOLDER_NAME (optional; resolve/create that folder when no ID)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
@@ -22,20 +22,39 @@ response_url() {
 }
 
 TOKEN="${GOFILE_TOKEN:-${TOKEN:-}}"
-log "Uploading $FILE ($(du -h "$FILE" | cut -f1)) to GoFile..."
+FOLDER_ID="${GOFILE_FOLDER_ID:-}"
+if [[ -z "$FOLDER_ID" && -n "${GOFILE_FOLDER_NAME:-}" ]]; then
+  FOLDER_OUT="$(mktemp)"
+  if ! GOFILE_TOKEN="$TOKEN" GITHUB_OUTPUT="$FOLDER_OUT" \
+    "$SCRIPT_DIR/gofile-folder.sh" >&2; then
+    rm -f "$FOLDER_OUT"
+    die "Could not resolve GoFile folder '$GOFILE_FOLDER_NAME'."
+  fi
+  FOLDER_ID="$(awk -F= '$1 == "folder-id" { print $2; exit }' "$FOLDER_OUT")"
+  rm -f "$FOLDER_OUT"
+  if [[ -z "$FOLDER_ID" ]]; then
+    warn "Could not resolve GoFile folder '$GOFILE_FOLDER_NAME'; using the default upload destination."
+  fi
+fi
+
+log "Uploading $FILE ($(du -h "$FILE" | cut -f1)) to GoFile${FOLDER_ID:+ (folder $FOLDER_ID)}..."
+
+UPLOAD_ARGS=(-sS --fail-with-body -X POST -F "file=@$FILE")
+[[ -n "$FOLDER_ID" ]] && UPLOAD_ARGS+=(-F "folderId=$FOLDER_ID")
 
 RESPONSE=""
 if [[ -n "$TOKEN" ]]; then
-  RESPONSE="$(curl -sS --fail-with-body -X POST -F "file=@$FILE" -F "token=$TOKEN" \
+  RESPONSE="$(curl "${UPLOAD_ARGS[@]}" -F "token=$TOKEN" \
     https://upload.gofile.io/uploadFile 2>&1)" || RESPONSE=""
   if [[ -z "$(response_url "$RESPONSE")" ]]; then
-    RESPONSE="$(curl -sS --fail-with-body -X POST -F "file=@$FILE" \
+    RESPONSE="$(curl "${UPLOAD_ARGS[@]}" \
       -H "Authorization: Bearer $TOKEN" https://upload.gofile.io/uploadFile 2>&1)" || RESPONSE=""
   fi
 fi
-if [[ -z "$(response_url "$RESPONSE")" ]]; then
-  RESPONSE="$(curl -sS --fail-with-body -X POST -F "file=@$FILE" \
-    https://upload.gofile.io/uploadFile 2>&1)" || RESPONSE=""
+# Only fall back to an anonymous upload when no token was given, so a
+# configured token never silently drops the requested destination folder.
+if [[ -z "$(response_url "$RESPONSE")" && -z "$TOKEN" ]]; then
+  RESPONSE="$(curl "${UPLOAD_ARGS[@]}" https://upload.gofile.io/uploadFile 2>&1)" || RESPONSE=""
 fi
 
 log "GoFile response: $RESPONSE"

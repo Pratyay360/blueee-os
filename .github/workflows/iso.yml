@@ -16,8 +16,27 @@ env:
   BLUEBUILD_VERSION: "0.9.42"
 
 jobs:
+  gofile-folder:
+    name: Resolve GoFile folder
+    runs-on: ubuntu-latest
+    outputs:
+      folder-id: ${{ steps.folder.outputs.folder-id }}
+      folder-name: ${{ steps.folder.outputs.folder-name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@main
+
+      - name: Resolve (or create) date folder
+        id: folder
+        env:
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+          GOFILE_FOLDER_NAME: ${{ vars.GOFILE_FOLDER_NAME || '' }}
+          GOFILE_PARENT_FOLDER_ID: ${{ vars.GOFILE_PARENT_FOLDER_ID || '' }}
+        run: ./.github/scripts/gofile-folder.sh
+
   iso:
     name: Build ISO
+    needs: gofile-folder
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -34,9 +53,8 @@ jobs:
           - quay.io/pratyay360/kinoite:latest
           - quay.io/pratyay360/silverblue:latest
           - quay.io/pratyay360/cosmic:latest
+          - quay.io/pratyay360/alma:latest
 
-    # Every run step is a single script with a fixed contract: required inputs
-    # are passed as env vars, results go to $GITHUB_OUTPUT or the job summary.
     steps:
       - name: Checkout repository
         uses: actions/checkout@main
@@ -64,6 +82,7 @@ jobs:
           IMAGE: ${{ matrix.images }}
           NAME: ${{ steps.recipe.outputs.name }}
           GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+          GOFILE_FOLDER_ID: ${{ needs.gofile-folder.outputs.folder-id }}
         run: ./.github/scripts/upload.sh
 
       - name: View URL and QR Code

@@ -1,6 +1,5 @@
 #!/bin/bash
-OWNER="pratyay360"
-
+# OWNER="pratyay360"
 
 # gh api users/$OWNER/packages?package_type=$TYPE --paginate -q '.[].name' | while read -r PACKAGE; do
 #     # if [[ "$PACKAGE" == *"$REPO"* ]]; then

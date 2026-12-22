@@ -1,27 +1,27 @@
 ## to install this
 
 ``` bash
-sudo  rpm-ostree rebase ostree-unverified-registry:ghcr.io/pratyay360/catchy-kinoite:latest
+sudo  rpm-ostree rebase ostree-unverified-registry:ghcr.io/pratyay360/cachy-kinoite:latest
 
 ```
 
 # using quay.io
 
 ```bash
-sudo  rpm-ostree rebase ostree-unverified-registry:quay.io/pratyay360/catchy-kinoite:latest
+sudo  rpm-ostree rebase ostree-unverified-registry:quay.io/pratyay360/cachy-kinoite:latest
 ```
 
 to verify image
 
 ```sh
-cosign verify --key cosign.pub ghcr.io/pratyay360/catchy-kinoite:latest
+cosign verify --key cosign.pub ghcr.io/pratyay360/cachy-kinoite:latest
 
 ```
 
 # how to inspect
 
 ```sh
-skopeo inspect docker://ghcr.io/pratyay360/catchy-kinoite:latest
+skopeo inspect docker://ghcr.io/pratyay360/cachy-kinoite:latest
 
 ```
 
